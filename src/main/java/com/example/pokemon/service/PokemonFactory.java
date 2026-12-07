@@ -12,7 +12,7 @@ public class PokemonFactory {
         List<Ability> abilities = List.of(
                 new Ability("Ember", 40, Type.FIRE, 100),
                 new Ability("Fire Spin", 50, Type.FIRE, 85),
-                new Ability("Doom", 120, Type.NORMAL, 15),
+                new Ability("Doom", 120, Type.NORMAL, 45),
                 new Ability("Scratch", 30, Type.NORMAL, 100)
         );
         return new Pokemon(
@@ -29,7 +29,7 @@ public class PokemonFactory {
 
     public static Pokemon createSquirtle() {
         List<Ability> abilities = List.of(
-                new Ability("Water Gun", 40, Type.WATER, 100),
+                new Ability("Water Gun", 140, Type.WATER, 30),
                 new Ability("Bubble", 30, Type.WATER, 100),
                 new Ability("Tackle", 35, Type.NORMAL, 100),
                 new Ability("Aqua Tail", 60, Type.WATER, 90)
@@ -51,7 +51,7 @@ public class PokemonFactory {
                 new Ability("Vine Whip", 45, Type.GRASS, 100),
                 new Ability("Razor Leaf", 55, Type.GRASS, 95),
                 new Ability("Tackle", 35, Type.NORMAL, 100),
-                new Ability("Seed Bomb", 60, Type.GRASS, 90)
+                new Ability("Seed Bomb", 80, Type.GRASS, 90)
         );
         return new Pokemon(
                 "Bulbasaur",

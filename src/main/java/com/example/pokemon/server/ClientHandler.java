@@ -111,7 +111,7 @@ public class ClientHandler implements Runnable {
                 Battle battle = gameService.getBattleService()
                         .startBattleFromLobby(lobbyId, gameService.getLobbyService());
                 if (battle != null) {
-                    sendMessage(new Message(
+                    broadcastToBattle(battle.getId(), new Message(
                             MessageType.BATTLE_UPDATE,
                             "SERVER",
                             Map.of("message", "Бой начался!",
@@ -258,10 +258,11 @@ public class ClientHandler implements Runnable {
     }
 
     private void closeConnection() {
+        System.out.println("Вызван closeConnection() на сервере");
         clients.remove(this);
-        if(username!=null){
+        if (username != null) {
             Lobby lobby = gameService.getLobbyService().getLobbyByUsername(username);
-            if(lobby!=null){
+            if (lobby != null) {
                 gameService.getLobbyService().removeTrainer(lobby.getId(),
                         lobby.getTrainers().stream()
                                 .filter(trainer -> trainer.getUsername().equals(username))
@@ -271,23 +272,28 @@ public class ClientHandler implements Runnable {
             }
 
             Battle battle = gameService.getBattleService().getActiveBattleByUsername(username);
-            if(battle!=null){
-                boolean finished = gameService.getBattleService().handleTrainerDisconnect(battle.getId(),username);
-                if(finished) {
+            if (battle != null) {
+                boolean finished = gameService.getBattleService().handleTrainerDisconnect(battle.getId(), username);
+                broadcastToBattle(battle.getId(), new Message(
+                        MessageType.BATTLE_UPDATE,
+                        "SERVER",
+                        Map.of(
+                                "battle", battle,
+                                "message", "Тренер " + username + " отключился от боя."
+                        )
+                ));
+                if (finished) {
                     Trainer winner = gameService.getBattleService().getWinner(battle.getId());
-                    if(winner!=null){
-                        sendBattleResult(battle.getId(),winner);
+                    if (winner != null) {
+                        sendBattleResult(battle.getId(), winner);
                     }
-                }else {
-                    broadcastToBattle(battle.getId(),new Message(
-                            MessageType.BATTLE_UPDATE,
-                            "SERVER",
-                            Map.of("battle",battle)
-                    ));
                 }
             }
         }
 
+        if (username != null) {
+            System.out.println("Тренер " + username + " отключился");
+        }
         try {
             if (bufferedReader != null) {
                 bufferedReader.close();

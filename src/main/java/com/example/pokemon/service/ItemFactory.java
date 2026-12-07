@@ -14,8 +14,8 @@ public class ItemFactory {
         items.add(new Item("Potion", ItemType.POTION,20));
         items.add(new Item("Potion", ItemType.POTION,20));
         items.add(new Item("Super Potion", ItemType.SUPER_POTION,50));
-        items.add(new Item("Poke Ball", ItemType.POKE_BALL,15));
-        items.add(new Item("Poke Ball", ItemType.POKE_BALL,15));
+        items.add(new Item("Poke Ball", ItemType.POKE_BALL,25));
+        items.add(new Item("Poke Ball", ItemType.POKE_BALL,25));
         return items;
     }
 }

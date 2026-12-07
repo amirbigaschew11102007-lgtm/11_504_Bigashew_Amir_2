@@ -63,10 +63,14 @@ public class BattleService {
         if (battle == null || !battle.isActive()) {
             return false;
         }
-        int nextTurn = battle.getCurrentTurn() + 1;
-        if (nextTurn >= battle.getTrainers().size()) {
-            nextTurn = 0;
-        }
+        int nextTurn = battle.getCurrentTurn();
+        do {
+            nextTurn++;
+            if (nextTurn >= battle.getTrainers().size()) {
+                nextTurn = 0;
+            }
+        } while (!battle.getTrainers().get(nextTurn).isConnected());
+
         battle.setCurrentTurn(nextTurn);
         return true;
     }
@@ -76,7 +80,8 @@ public class BattleService {
         if (battle == null || !battle.isActive()) {
             return null;
         }
-        return battle.getTrainers().get(battle.getCurrentTurn());
+        Trainer trainer = battle.getTrainers().get(battle.getCurrentTurn());
+        return trainer.isConnected() ? trainer : null;
     }
 
     public boolean isTrainerTurn(Long battleId, String username) {
@@ -202,8 +207,8 @@ public class BattleService {
         if (battle == null || !battle.isActive() || !isTrainerTurn(battleId, username)) {
             return false;
         }
-        Trainer trainer = getTrainerByUsername(battleId, username);
 
+        Trainer trainer = getTrainerByUsername(battleId, username);
         if (trainer == null || trainer.getPokemon().getCurrentHp() <= 0) {
             return false;
         }
@@ -224,7 +229,8 @@ public class BattleService {
 
         if (item.getItemType() == ItemType.POKE_BALL) {
             Trainer target = getTrainerByUsername(battleId, targetUsername);
-            if (target == null || target.getPokemon().getCurrentHp() <= 0 || targetUsername.equals(username)) {
+            if (target == null || target.getPokemon().getCurrentHp() <= 0
+                    || targetUsername.equals(username) || !target.isConnected()) {
                 return false;
             }
             int rate = (int) (Math.random() * 100) + 1;
@@ -253,7 +259,7 @@ public class BattleService {
         return true;
     }
 
-    public Battle getActiveBattleByUsername(String username){
+    public Battle getActiveBattleByUsername(String username) {
         return battles.stream()
                 .filter(Battle::isActive)
                 .filter(battle -> battle.getTrainers().stream()
@@ -262,13 +268,22 @@ public class BattleService {
                 .orElse(null);
     }
 
-    public boolean handleTrainerDisconnect(Long battleId,String username){
-        Trainer trainer = getTrainerByUsername(battleId,username);
-        if(trainer==null){
+    public boolean handleTrainerDisconnect(Long battleId, String username) {
+        Trainer trainer = getTrainerByUsername(battleId, username);
+        if (trainer == null) {
             return false;
         }
+        Battle battle = getBattleById(battleId);
+        boolean wasCurrentTurn = battle.getTrainers().get(battle.getCurrentTurn()).getUsername().equals(username);
+
         trainer.setConnected(false);
-        return checkBattleEnd(battleId);
+        if(checkBattleEnd(battleId)){
+            return true;
+        }
+        if(wasCurrentTurn){
+            nextTurn(battleId);
+        }
+        return false;
     }
 
 }

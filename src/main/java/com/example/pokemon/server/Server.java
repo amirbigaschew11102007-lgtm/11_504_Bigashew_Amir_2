@@ -15,10 +15,10 @@ public class Server {
         this.serverSocket = serverSocket;
     }
 
-    public void startServer(){
+    public void startServer() {
         System.out.println("Started server!");
-        try{
-            while(!serverSocket.isClosed()){
+        try {
+            while (!serverSocket.isClosed()) {
                 Socket socket = serverSocket.accept();
                 System.out.println("Подключился новый клиент");
                 ClientHandler clientHandler = new ClientHandler(gameService, socket);
@@ -26,16 +26,16 @@ public class Server {
                 thread.start();
             }
         } catch (IOException e) {
-            if(!serverSocket.isClosed()){
+            if (!serverSocket.isClosed()) {
                 System.out.println("Ошибка работы сервера в Server");
                 e.printStackTrace();
             }
         }
     }
 
-    public void closeServerSocket(){
-        try{
-            if(serverSocket!=null && !serverSocket.isClosed()){
+    public void closeServerSocket() {
+        try {
+            if (serverSocket != null && !serverSocket.isClosed()) {
                 serverSocket.close();
             }
         } catch (IOException e) {
