@@ -11,12 +11,25 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextField;
+
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+
+//отвечает за расположение элементов
+import javafx.geometry.Pos;
+import javafx.scene.layout.HBox;
+
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import javafx.application.Platform;
 
 import java.util.List;
+import java.util.Objects;
 
 public class PokemonApplication extends Application {
 
@@ -81,7 +94,7 @@ public class PokemonApplication extends Application {
                                             }
 
                                         } else if (message.getMessageType() == MessageType.BATTLE_UPDATE) {
-                                            if(message.getData().containsKey("battleId")){
+                                            if (message.getData().containsKey("battleId")) {
                                                 Long battleId = ((Number) message.getData().get("battleId")).longValue();
                                                 List<Trainer> trainers = MessageCode.objectMapper.convertValue(
                                                         message.getData().get("trainers"),
@@ -92,21 +105,21 @@ public class PokemonApplication extends Application {
                                             } else {
 
                                                 System.out.println("Получено обновлённое состояние боя");
-                                                if(message.getData().containsKey("battle")){
+                                                if (message.getData().containsKey("battle")) {
                                                     Battle battle = MessageCode.objectMapper.convertValue(
                                                             message.getData().get("battle"),
                                                             Battle.class
                                                     );
-                                                    showBattleScreen(primaryStage, battle.getId(),battle.getTrainers());
+                                                    showBattleScreen(primaryStage, battle.getId(), battle.getTrainers());
                                                 }
 
-                                                if(message.getData().containsKey("message")){
+                                                if (message.getData().containsKey("message")) {
                                                     String resultMessage =
                                                             String.valueOf(message.getData().get("message"));
-                                                    if(resultMessage.contains("победили")){
+                                                    if (resultMessage.contains("победили")) {
                                                         showVictoryScreen(primaryStage, resultMessage);
-                                                    } else if(resultMessage.contains("проиграли")){
-                                                        showDefeatScreen(primaryStage,resultMessage);
+                                                    } else if (resultMessage.contains("проиграли")) {
+                                                        showDefeatScreen(primaryStage, resultMessage);
                                                     }
                                                 }
                                             }
@@ -134,7 +147,7 @@ public class PokemonApplication extends Application {
 
         VBox root = new VBox(15, title, hostField, portField, usernameField, connectButton, statusLabel);
         root.setStyle("-fx-padding: 30;");
-        Scene scene = new Scene(root, 400, 350);
+        Scene scene = new Scene(root, 400, 400);
 
         primaryStage.setTitle("Pokemon Online");
         primaryStage.setScene(scene);
@@ -229,7 +242,7 @@ public class PokemonApplication extends Application {
 
         backButton.setOnAction(event -> showRootPage(stage));
         joinButton.setOnAction(event -> {
-            Long lobbyId;
+            long lobbyId;
 
             try {
                 lobbyId = Long.parseLong(lobbyIdField.getText().trim());
@@ -261,6 +274,7 @@ public class PokemonApplication extends Application {
         Label battleIdLabel = new Label("ID боя: " + battleId);
         VBox root = new VBox(15);
         root.getChildren().addAll(title, battleIdLabel);
+
         Trainer myTrainer = trainers.stream()
                 .filter(trainer -> trainer.getUsername().equals(client.getUsername()))
                 .findFirst()
@@ -275,8 +289,33 @@ public class PokemonApplication extends Application {
         Label attacksTitle = new Label("Ваши способности");
         VBox attacksBox = new VBox(10, attacksTitle);
 
+        String sectionStyle = "-fx-font-size: 17px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: #354D32;";
+
+        myPokemonTitle.setStyle(sectionStyle);
+        enemiesTitle.setStyle(sectionStyle);
+        attacksTitle.setStyle(sectionStyle);
+
+        MenuButton attackButton = new MenuButton("Атака");
+        attackButton.setStyle(
+                "-fx-background-color: #C94C4C;" +
+                        "-fx-border-color: #b21d1d;"+
+                        "-fx-text-fill: white;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 4;"
+        );
+
         ComboBox<String> targetSelector = new ComboBox<>();
         targetSelector.setPromptText("Выбери противника");
+        targetSelector.setStyle(
+                "-fx-background-color: #F5F5DC;" +
+                        "-fx-border-color: #536B45;" +
+                        "-fx-border-width: 2;" +
+                        "-fx-border-radius: 4;" +
+                        "-fx-background-radius: 4;"
+        );
+
         for (Trainer trainer : trainers) {
             if (trainer != myTrainer) {
                 targetSelector.getItems().add(trainer.getUsername());
@@ -284,21 +323,26 @@ public class PokemonApplication extends Application {
         }
         attacksBox.getChildren().add(targetSelector);
 
-        // раздел атаки
-        MenuButton attackButton = new MenuButton("Атака");
-        for (Ability ability : myTrainer.getPokemon().getAbilities()){
+        for (Ability ability : myTrainer.getPokemon().getAbilities()) {
             MenuItem abilityItem = new MenuItem(ability.getName());
 
             abilityItem.setOnAction(event -> {
                 String targetUsername = targetSelector.getValue();
-                if(targetUsername==null){
+                if (targetUsername == null) {
                     return;
                 }
-                client.attack(battleId,targetUsername,ability.getName());
+                client.attack(battleId, targetUsername, ability.getName());
             });
             attackButton.getItems().add(abilityItem);
         }
         MenuButton itemsButton = new MenuButton("Предметы");
+        itemsButton.setStyle(
+                "-fx-background-color: #64c853;" +
+                        "-fx-border-color: #4b9f1a;"+
+                        "-fx-text-fill: white;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 4;"
+        );
 
         for (Item item : myTrainer.getItems()) {
             MenuItem itemMenu = new MenuItem(item.getName());
@@ -328,30 +372,47 @@ public class PokemonApplication extends Application {
             Label pokemonLabel = new Label(
                     "Покемон: " + trainer.getPokemon().getName()
             );
+            pokemonLabel.setStyle(
+                    "-fx-font-size: 15px;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-text-fill: #354D32");
+
+            //картинка
+            ImageView pokemonImage = createPokemonSprite(trainer.getPokemon().getName(), trainer == myTrainer);
 
             ProgressBar hpBar = new ProgressBar(
                     (double) trainer.getPokemon().getCurrentHp()
                             / trainer.getPokemon().getMaxHP()
             );
             hpBar.setPrefWidth(200);
+            hpBar.setStyle("-fx-accent: #65B84A;");
             Label hpLabel = new Label(
                     "HP: " + trainer.getPokemon().getCurrentHp()
                             + " / " + trainer.getPokemon().getMaxHP()
             );
+            hpLabel.setStyle(
+                    "-fx-font-size: 13px;" +
+                    "-fx-font-weight: bold;" +
+                    "-fx-text-fill: #536B45;");
+
 
             VBox trainerBox = new VBox(
                     8,
                     trainerLabel,
                     pokemonLabel,
+                    pokemonImage,
                     hpLabel,
                     hpBar
             );
+            //выравнивание по центру
+            trainerBox.setAlignment(Pos.CENTER);
 
             trainerBox.setStyle(
-                    "-fx-padding: 15;" +
-                            "-fx-border-color: gray;" +
-                            "-fx-border-radius: 8;" +
-                            "-fx-background-radius: 8;"
+                    "-fx-padding: 12;" +
+                            "-fx-background-color: #E8E8C8;" +
+                            "-fx-border-color: #536B45;" +
+                            "-fx-border-radius: 4;" +
+                            "-fx-background-radius: 4;"
             );
             if (trainer == myTrainer) {
                 myPokemonBox.getChildren().add(trainerBox);
@@ -359,21 +420,37 @@ public class PokemonApplication extends Application {
                 enemiesBox.getChildren().add(trainerBox);
             }
         }
-        root.getChildren().addAll(myPokemonBox, enemiesBox);
-        root.setStyle("-fx-padding: 30;");
-        stage.setScene(new Scene(root, 600, 400));
+
+        //расположение элементов в окне
+        HBox battleArea = new HBox(80,myPokemonBox,enemiesBox);
+        battleArea.setAlignment(Pos.CENTER);
+        root.getChildren().add(battleArea);
+
+        root.setStyle("-fx-padding: 20;" + "-fx-background-color: #DDE8C8");
+        stage.setScene(new Scene(root, 600, 750));
     }
 
-    private void showVictoryScreen(Stage stage,String resultMessage){
+    private ImageView createPokemonSprite(String pokemonName, boolean isBack) {
+        String side = isBack ? "back" : "front";
+        String imagePath = "/images/pokemon/" + side + "/" + pokemonName.toLowerCase() + ".png";
+        Image image = new Image(Objects.requireNonNull(getClass().getResourceAsStream(imagePath)));
+        ImageView imageView = new ImageView(image);
+        imageView.setFitWidth(128);
+        imageView.setFitHeight(128);
+        imageView.setPreserveRatio(true);
+        return imageView;
+    }
+
+    private void showVictoryScreen(Stage stage, String resultMessage) {
         Label title = new Label("Победа!");
         Label message = new Label(resultMessage);
 
         Button menuButton = new Button("Вернуться в главное меню");
         menuButton.setOnAction(event -> showRootPage(stage));
 
-        VBox root = new VBox(20,title,message,menuButton);
+        VBox root = new VBox(20, title, message, menuButton);
         root.setStyle("-fx-padding: 30;");
-        stage.setScene(new Scene(root,400,300));
+        stage.setScene(new Scene(root, 400, 300));
     }
 
     private void showDefeatScreen(Stage stage, String resultMessage) {
