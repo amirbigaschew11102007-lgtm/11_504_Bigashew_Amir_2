@@ -61,12 +61,18 @@ public class ClientHandler implements Runnable {
             }
             case CREATE_BATTLE -> {
                 String lobbyName = (String) message.getData().get("name");
-                Lobby lobby = gameService.getLobbyService().createLobby(lobbyName);
+                String pokemonName = (String) message.getData().get("pokemonName");
+
+                Lobby lobby = gameService.getLobbyService().createLobby(lobbyName, username);
+                Trainer trainer = TrainerService.createTrainer(username, pokemonName);
+                gameService.getLobbyService().addTrainer(lobby.getId(), trainer);
+
                 sendMessage(new Message(
                         MessageType.LOBBY_UPDATE,
                         "SERVER",
                         Map.of("lobbyId", lobby.getId(),
-                                "lobbyName", lobby.getNameLobby())
+                                "lobbyName", lobby.getNameLobby(),
+                                "isCreator", true)
                 ));
             }
             case JOIN_BATTLE -> {
@@ -79,7 +85,12 @@ public class ClientHandler implements Runnable {
                     sendMessage(new Message(
                             MessageType.LOBBY_UPDATE,
                             "SERVER",
-                            Map.of("message", "Вы присоединились к комнате")
+                            Map.of(
+                                    "lobbyId", lobbyId,
+                                    "lobbyName", gameService.getLobbyService()
+                                            .getLobbyById(lobbyId).getNameLobby(),
+                                    "isCreator", false
+                            )
                     ));
                 } else {
                     sendMessage(new Message(
@@ -108,6 +119,16 @@ public class ClientHandler implements Runnable {
             }
             case START_BATTLE -> {
                 Long lobbyId = ((Number) message.getData().get("lobbyId")).longValue();
+                Lobby lobby = gameService.getLobbyService().getLobbyById(lobbyId);
+                if (lobby == null || !lobby.getCreateUsername().equals(username)) {
+                    sendMessage(new Message(
+                            MessageType.ERROR,
+                            "SERVER",
+                            Map.of("message", "Только создатель лобби может начать бой")
+                    ));
+                    return;
+                }
+
                 Battle battle = gameService.getBattleService()
                         .startBattleFromLobby(lobbyId, gameService.getLobbyService());
                 if (battle != null) {
@@ -115,7 +136,8 @@ public class ClientHandler implements Runnable {
                             MessageType.BATTLE_UPDATE,
                             "SERVER",
                             Map.of("message", "Бой начался!",
-                                    "battleId", battle.getId())
+                                    "battleId", battle.getId(),
+                                    "trainers",battle.getTrainers())
                     ));
                 } else {
                     sendMessage(new Message(
@@ -254,7 +276,6 @@ public class ClientHandler implements Runnable {
                 ));
             }
         }
-
     }
 
     private void closeConnection() {

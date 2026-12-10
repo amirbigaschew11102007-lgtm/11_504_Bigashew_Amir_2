@@ -10,8 +10,8 @@ public class LobbyService {
     private final List<Lobby> lobbies = new ArrayList<>();
     private Long nextLobbyId = 1L;
 
-    public Lobby createLobby(String nameLobby) {
-        Lobby lobby = new Lobby(nextLobbyId++, nameLobby, new ArrayList<>(), 5);
+    public Lobby createLobby(String nameLobby,String creatorUsername) {
+        Lobby lobby = new Lobby(nextLobbyId++, nameLobby,creatorUsername, new ArrayList<>(), 5);
         lobbies.add(lobby);
         return lobby;
     }

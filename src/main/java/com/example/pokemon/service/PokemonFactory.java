@@ -29,7 +29,7 @@ public class PokemonFactory {
 
     public static Pokemon createSquirtle() {
         List<Ability> abilities = List.of(
-                new Ability("Water Gun", 140, Type.WATER, 30),
+                new Ability("Water Gun", 140, Type.WATER, 45),
                 new Ability("Bubble", 30, Type.WATER, 100),
                 new Ability("Tackle", 35, Type.NORMAL, 100),
                 new Ability("Aqua Tail", 60, Type.WATER, 90)

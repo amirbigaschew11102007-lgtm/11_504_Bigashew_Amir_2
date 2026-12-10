@@ -11,6 +11,7 @@ import java.util.List;
 public class Lobby {
     private Long id;
     private String nameLobby;
+    private String createUsername;
     private List<Trainer> trainers;
     private int maxPlayers;
 }

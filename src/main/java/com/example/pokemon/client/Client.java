@@ -4,6 +4,10 @@ import com.example.pokemon.protocol.Message;
 import com.example.pokemon.protocol.MessageCode;
 import com.example.pokemon.protocol.MessageType;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.function.Consumer;
 
 import java.io.*;
 import java.net.Socket;
@@ -14,7 +18,10 @@ public class Client {
     private Socket socket;
     private BufferedReader bufferedReader;
     private BufferedWriter bufferedWriter;
+    @Getter
     private String username;
+    @Setter
+    private Consumer<Message> messageListener;
 
     public Client(String host, int port, String username) throws IOException {
         this.username = username;
@@ -29,11 +36,12 @@ public class Client {
         sendMessage(message);
     }
 
-    public void createBattle(String lobbyName) {
+    public void createBattle(String lobbyName,String pokemonName) {
         Message message = new Message(
                 MessageType.CREATE_BATTLE,
                 username,
-                Map.of("name", lobbyName)
+                Map.of("name", lobbyName,
+                        "pokemonName", pokemonName)
         );
         sendMessage(message);
     }
@@ -83,6 +91,9 @@ public class Client {
     }
 
     private void handleMessage(Message message) {
+        if (messageListener !=null){
+            messageListener.accept(message);
+        }
         switch (message.getMessageType()) {
             case CONNECTED -> {
                 System.out.println("Server: " + message.getData().get("message"));
@@ -154,7 +165,9 @@ public class Client {
                     case "1" -> {
                         System.out.print("Введите название лобби: ");
                         String lobbyName = scanner.nextLine();
-                        client.createBattle(lobbyName);
+                        System.out.print("Введите имя покемона: ");
+                        String pokemonName = scanner.nextLine();
+                        client.createBattle(lobbyName, pokemonName);
                     }
                     case "2" -> {
                         System.out.print("Введите ID лобби: ");
